@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CrossPower.inc — AIの実装を、もっと近い場所に</title>
+<meta name="description" content="生成AIの実践ログと新規事業開発を、一人の現場視点で記録・発信する会社。X運用事業、新規事業開発室、PromptForge Labsを運営。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #0a0a0a;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #1d4ed8;
+    --accent-soft: #eff6ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--fg);
+    background: var(--bg);
+    line-height: 1.75;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav {
+    max-width: 1120px; margin: 0 auto; padding: 20px 32px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .logo {
+    font-weight: 700; font-size: 18px; letter-spacing: -0.01em;
+    color: var(--fg);
+  }
+  .logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a { color: var(--muted); font-size: 14px; font-weight: 500; }
+  .nav-links a:hover { color: var(--fg); text-decoration: none; }
+  @media (max-width: 640px) { .nav-links { display: none; } }
+
+  /* Hero — ミニマム ネイビー */
+  .hero-wrap {
+    background: #0f172a;
+  }
+  .hero {
+    max-width: 1120px; margin: 0 auto;
+    padding: 140px 32px 120px;
+  }
+  .hero .tag {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #c7d2fe;
+    font-size: 13px; font-weight: 500;
+    margin-bottom: 24px;
+  }
+  .hero h1 {
+    font-size: clamp(36px, 6vw, 64px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+    color: #ffffff;
+  }
+  .hero .sub {
+    font-size: 18px;
+    color: rgba(255,255,255,0.7);
+    max-width: 640px;
+  }
+  /* ヘッダー（ネイビー背景の上で見えるように） */
+  header {
+    background: rgba(15, 23, 42, 0.85) !important;
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,255,255,0.08) !important;
+  }
+  header .logo { color: #ffffff !important; }
+  header .logo span { color: #a5b4fc !important; }
+  header .nav-links a { color: rgba(255,255,255,0.6) !important; }
+  header .nav-links a:hover { color: #ffffff !important; }
+
+  /* Section */
+  section { max-width: 1120px; margin: 0 auto; padding: 80px 32px; }
+  h2 {
+    font-size: 14px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+  h3 {
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    margin-bottom: 24px;
+    line-height: 1.3;
+  }
+  .section-body {
+    font-size: 17px;
+    color: var(--fg);
+    max-width: 720px;
+    line-height: 1.9;
+  }
+  .section-body p + p { margin-top: 20px; }
+
+  /* Services grid */
+  .services {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+    margin-top: 48px;
+  }
+  .service-card {
+    padding: 32px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    transition: all 0.2s ease;
+  }
+  .service-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+  }
+  .service-num {
+    font-size: 13px; color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 12px;
+    letter-spacing: 0.05em;
+  }
+  .service-card h4 {
+    font-size: 20px; font-weight: 700;
+    margin-bottom: 12px;
+    letter-spacing: -0.01em;
+  }
+  .service-card p {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.75;
+  }
+
+  /* About */
+  .about-block {
+    margin-top: 48px;
+    padding-top: 48px;
+    border-top: 1px solid var(--line);
+    max-width: 720px;
+  }
+  .about-block h4 {
+    font-size: 22px; font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .about-block .role {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 24px;
+  }
+  .about-quote {
+    font-size: 17px;
+    color: var(--fg);
+    line-height: 1.9;
+    border-left: 3px solid var(--accent);
+    padding-left: 24px;
+  }
+
+  /* Contact */
+  .contact-card {
+    background: linear-gradient(135deg, #f9fafb 0%, var(--accent-soft) 100%);
+    border-radius: 16px;
+    padding: 56px 48px;
+    margin-top: 48px;
+    text-align: center;
+  }
+  .contact-card h3 {
+    margin-bottom: 16px;
+  }
+  .contact-card p {
+    color: var(--muted);
+    margin-bottom: 32px;
+    max-width: 520px;
+    margin-left: auto; margin-right: auto;
+  }
+  .contact-links {
+    display: inline-flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .btn {
+    display: inline-block;
+    padding: 14px 28px;
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 15px;
+    transition: all 0.15s ease;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+  }
+  .btn-primary:hover {
+    background: #1e40af;
+    text-decoration: none;
+  }
+  .btn-ghost {
+    border: 1px solid var(--line);
+    color: var(--fg);
+    background: white;
+  }
+  .btn-ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 48px 32px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 80px;
+  }
+  footer a { color: var(--muted); margin: 0 12px; }
+  footer a:hover { color: var(--fg); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="logo">CrossPower<span>.inc</span></div>
+    <nav class="nav-links">
+      <a href="#mission">Mission</a>
+      <a href="#services">Services</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero-wrap">
+  <section class="hero">
+    <span class="tag">AI Implementation Lab</span>
+    <h1>AIの実装を、<br>もっと近い場所に。</h1>
+    <p class="sub">
+      生成AIの「使えるレベル」を、専門家ではなく普段仕事をしている人の手元に届ける。
+      日々の試行錯誤をそのまま記録・発信しています。
+    </p>
+  </section>
+</div>
+
+<section id="mission">
+  <h2>Mission</h2>
+  <h3>「試してみた」を、誰かの役に立つ形で残す。</h3>
+  <div class="section-body">
+    <p>
+      AIは道具としてほぼ完成しかけています。しかし「誰がどう使いこなすか」という文化の方は、
+      まだ追いついていません。
+    </p>
+    <p>
+      CrossPower.inc は、現場の一人称目線で AI を実装し、失敗も成功もそのまま記録して公開します。
+      派手な理論より、明日の仕事で使える Tip を。発信する場は X、検証する場は自社プロダクト、
+      ナレッジの蓄積は毎日の投稿です。
+    </p>
+  </div>
+</section>
+
+<section id="services">
+  <h2>Services</h2>
+  <h3>3 つの事業で AI を「触り続ける」。</h3>
+  <div class="services">
+    <div class="service-card">
+      <div class="service-num">01 / X Operations</div>
+      <h4>X 運用事業</h4>
+      <p>
+        @SSyunichi51014 の発信を通じて、生成AIの実践ログを毎日記録。
+        業務で使う人向けの具体的な Tip・比較・失敗談を軸に、
+        AI 活用の「実用知」を蓄積しています。
+      </p>
+    </div>
+    <div class="service-card">
+      <div class="service-num">02 / New Business</div>
+      <h4>新規事業開発室</h4>
+      <p>
+        AI で解ける日常の不便を、継続運用可能な小さなプロダクトに落とし込む部門。
+        企画から検証、撤退基準の設計までを一貫して管理する、
+        社内のイノベーションラボ。
+      </p>
+    </div>
+    <div class="service-card">
+      <div class="service-num">03 / PromptForge Labs</div>
+      <h4>PromptForge Labs</h4>
+      <p>
+        プロンプトエンジニアリングと AI エージェント設計の研究部門。
+        業務効率化に直結する実用プロンプトの設計、検証、公開を通じて、
+        AI を「使いこなす」文化を広げます。
+      </p>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <h2>About</h2>
+  <h3>代表メッセージ</h3>
+  <div class="about-block">
+    <h4>佐藤 俊一</h4>
+    <p class="role">代表取締役 / ITコンサルタント</p>
+    <div class="about-quote">
+      「AIは道具としてはもう完成しかけている。あとは使いこなす側の文化をどう育てるか。<br>
+      毎日の試行錯誤を、そのまま記録して公開しています。
+      専門家の理論より、昨日のデスクで実際に何が変わったか。
+      その一次情報を積み上げることが、CrossPower.inc の仕事です。」
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <h2>Contact</h2>
+  <div class="contact-card">
+    <h3>お仕事の相談・お問い合わせ</h3>
+    <p>
+      AI 活用の導入相談、コンテンツ連携、プロダクト共同開発のご相談は
+      X の DM またはリプライからお気軽にどうぞ。
+    </p>
+    <div class="contact-links">
+      <a class="btn btn-primary" href="https://x.com/SSyunichi51014" target="_blank" rel="noopener">X でフォロー / DM</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div>
+    © 2026 CrossPower.inc. All rights reserved.
+  </div>
+  <div style="margin-top: 12px;">
+    <a href="privacy-policy.html">Privacy Policy</a>
+    <a href="https://x.com/SSyunichi51014" target="_blank" rel="noopener">X</a>
+  </div>
+</footer>
+
+</body>
+</html>
